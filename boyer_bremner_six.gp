@@ -1,0 +1,3 @@
+read("boyer_bremner_ratio.gp");
+sixcheck()={my(ds=[247,578,1072],poly=prod(j=1,3,x-ds[j]^2),ec=ellinit([0,polcoef(poly,2),0,polcoef(poly,1),polcoef(poly,0)]),mm=ellminimalmodel(ec),tr=elltors(ec),old=List(),extra=Set(concat(-ds,ds)),left=List(),cut=0);if(ellrank(mm)[1..2]!=[0,0]||tr[1]!=4,error("rank or torsion"));forsubset(9,idx,if(#idx==4&&zeroquart(vecextract(offsets,idx)),listput(old,Set(vecextract(offsets,idx)))));forsubset(9,idx,if(#idx==7,my(v=Set(vecextract(offsets,idx)));if(!sum(j=1,#old,!#setminus(old[j],v)),if(#setminus(extra,v),listput(left,setminus(offsets,v)),cut++))));if(cut!=3||#left!=9,error("layout count"));print([mm[1..5],tr[1],cut,Vec(left)])};
+sixcheck();
