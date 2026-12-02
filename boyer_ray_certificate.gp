@@ -20,13 +20,13 @@ inertmask(head,rad,ord,den,prime)={
     unit=Mod(rr,prime)+I*Mod(ii,prime);invscale=conj(unit)^(2*ord);tracepart=lift(real(den*subst(pos,x,unit)*invscale));value=lift(real(subst(target,x,unit)*invscale));
     for(root=0,prime-1,if((root^2-value)%prime==0,shift=(den*root-tracepart)%prime;mask[1+shift]=1))));return(mask);
 };
-scan(rad,ord,lead,half,{localfilter=0})={
+scan(rad,ord,lead,half,{localfilter=0},{extra=1})={
   my(series,head=0,den=1,bound=3,coef,poly,scaled,fac,prime,constant,shifted,basepoly,slope);
   series=lead*sqrt(subst(rad,x,1/x)*x^(2*ord)/lead^2+O(x^ord));
   for(idx=0,ord-1,coef=polcoef(series,idx);head+=coef*x^(ord-idx)+conj(coef)*x^(idx-ord);den=lcm(den,lcm(denominator(real(coef)),denominator(imag(coef))));bound+=2*(abs(real(coef))+abs(imag(coef))));
-  if(den!=2^valuation(den,2),error("nondyadic"));
+  if(extra==1 && den!=2^valuation(den,2),error("nondyadic"));den=lcm(den,extra);
   basepoly=Pol((den^2*(head^2-rad))*x^(2*ord));slope=Pol(2*den*head*x^(2*ord));
-  my(mod2=min(2*den,256),mask2,mask3);if(localfilter,mask2=raymask(head,ord,den,mod2);mask3=raymask(head,ord,den,3));
+  my(mod2=min(2^(1+valuation(den,2)),256),mask2,mask3);if(localfilter,mask2=raymask(head,ord,den,mod2);mask3=raymask(head,ord,den,3));
   my(inert=[7,11,19,23,31,43],masks);if(localfilter>=2,masks=vector(#inert,idx,inertmask(head,rad,ord,den,inert[idx])));
   for(shift=-floor(den*bound),floor(den*bound),if(localfilter && (!mask2[1+shift%mod2] || !mask3[1+shift%3]),next);if(localfilter>=2 && !prod(idx=1,#inert,masks[idx][1+shift%inert[idx]]),next);poly=basepoly+shift*slope+shift^2*x^(2*ord);if(!poly,error("square identity"));
     coef=pollead(poly);constant=polcoef(poly,valuation(poly,x));scaled=gcd(norm(coef),norm(constant));if(denominator(scaled)!=1,error("nonintegral endpoint"));
