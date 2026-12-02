@@ -1,0 +1,20 @@
+rel(v)=[v[3]+v[1]-2*v[2],v[5]+v[1]-v[2]-v[4],v[6]+v[1]-2*v[4],v[7]+2*v[1]-v[2]-2*v[4]];
+had(v,w)=vector(7,j,v[j]*w[j]);
+signed(v,m)=vector(7,j,if(j==1||!bittest(m,j-2),v[j],-v[j]));
+cross3(v,w)=[v[2]*w[3]-v[3]*w[2],v[3]*w[1]-v[1]*w[3],v[1]*w[2]-v[2]*w[1]];
+secants(p)={
+  my(b=[23,205,289,373,425,527,565],r=[x^2-2*x-1,x^2+1,x^2+2*x-1],axes=[[1,1,1,2,2,3,3],[1,2,3,1,2,1,2]],ident=0,hits=List(),mixed=0,low=0);
+  for(qsign=0,63,my(q=signed(b,qsign),v=rel(had(p,q)),pivot=1);while(!v[pivot],pivot++);
+    foreach(axes,axis,for(rsign=0,63,my(z=signed(vector(7,j,r[axis[j]]),rsign),w=rel(had(p,z)),h=rel(had(q,z)),gg=0,rows=List());
+      for(j=1,4,if(j!=pivot,listput(rows,[v[pivot]*w[j]-v[j]*w[pivot],v[pivot]*h[j]-v[j]*h[pivot]])));
+      for(i=1,2,for(j=i+1,3,gg=gcd(gg,rows[i][1]*rows[j][2]-rows[j][1]*rows[i][2])));
+      if(!gg,ident++;next);if(poldegree(gg)<1,next);
+      my(ff=factor(gg));for(n=1,matsize(ff)[1],my(f=ff[n,1]);if(poldegree(f)!=1,next);my(t=-polcoef(f,0)/polcoef(f,1),zz=subst(z,x,t),ww=subst(w,x,t),hh=subst(h,x,t),ker=[0,0,0]);
+        for(j=1,4,ker=cross3([v[pivot],ww[pivot],hh[pivot]],[v[j],ww[j],hh[j]]);if(ker!=[0,0,0],break));
+        if(ker==[0,0,0],if(zz*p[1]!=p*zz[1]&&zz*q[1]!=q*zz[1],error("new low-rank plane"));low++;next);
+        my(aa=ker[1],bb=ker[2],cc=ker[3]);if(!aa*bb*cc,next);my(pt=aa*bb*p+aa*cc*q+bb*cc*zz);if(pt==[0,0,0,0,0,0,0],next);
+        mixed++;my(sq=had(pt,pt));if(rel(sq)!=[0,0,0,0],error("residual check"));my(da=sq[4]-sq[1],db=sq[2]-sq[1],cen=sq[1]+da+db);
+        if(#Set([0,abs(da),abs(db),abs(da+db),abs(da-db)])==5,listput(hits,[cen,min(abs(da),abs(db)),max(abs(da),abs(db))]/gcd([cen,da,db]))))));
+  );print([p,ident,low,mixed,Set(Vec(hits))]);
+};
+foreach([[1,1,1,1,1,1,1],[1,1,1,5,5,7,7],[1,5,7,1,5,1,5],[7,5,1,7,5,7,5],[7,7,7,5,5,1,1]],p,secants(p));
