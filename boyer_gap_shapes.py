@@ -27,7 +27,7 @@ def match(delta, center, anchor):
     return cc//divisor,max(offset,step)//divisor,min(offset,step)//divisor
 
 
-def scan(bound):
+def scan(bound, matcher=match, ordered=True):
     cores = kernels(2*isqrt(bound))
     first, extra, hits = {}, {}, set()
     triangles = pairs = 0
@@ -46,9 +46,10 @@ def scan(bound):
                 first[delta] = row
                 continue
             for prior in [first[delta],*extra.get(delta,())]:
-                pairs += 2
-                for center,anchor in ((prior,row),(row,prior)):
-                    result = match(delta,center,anchor)
+                choices = ((prior,row),(row,prior)) if ordered else ((prior,row),)
+                pairs += len(choices)
+                for center,anchor in choices:
+                    result = matcher(delta,center,anchor)
                     if result:
                         hits.add(result)
             extra.setdefault(delta,[]).append(row)
