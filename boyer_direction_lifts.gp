@@ -1,0 +1,17 @@
+slots=[1,0;0,1;1,1;1,-1];
+evalh(f,u,v)=sum(i=0,4,polcoef(f,i)*u^i*v^(4-i));
+score(c,ab,u,v)={my(cv=evalh(c,u,v),aa=abs(evalh(ab[1],u,v)),bb=abs(evalh(ab[2],u,v)),g=gcd(cv,gcd(aa,bb)),cells=Set(vector(9,k,cv+aa*(((k-1)\3)-1)+bb*(((k-1)%3)-1))));if(#cells!=9,return([0]));[sum(k=1,9,issquare(cells[k])),[cv,max(aa,bb),min(aa,bb)]/g]};
+lifts(f,cap)={my(root);if(!issquare(polcoef(f,4),&root)||!root,error("leading square"));f/=root^2;
+  my(b=polcoef(f,3),c=polcoef(f,2),d=polcoef(f,1),e=polcoef(f,0),E=ellinit([0,c,0,b*d-4*e,d^2+e*(b^2-4*c)]));if(!E.disc,error("singular"));
+  my(rk=ellrank(E,1),gen=rk[4],tors=elltors(E),pts=[[0]],out=List([0]));
+  for(k=1,#tors[2],pts=concat(vector(tors[2][k],j,vector(#pts,z,elladd(E,pts[z],ellmul(E,tors[3][k],j-1))))));
+  for(k=1,#gen,my(mult=vector(2*cap+1,l,ellmul(E,gen[k],l-cap-1)));pts=concat(vector(#mult,j,vector(#pts,z,elladd(E,pts[z],mult[j])))));
+  for(z=1,#pts,my(pt=pts[z]);if(#pt==1,next);my(xx=pt[1],yy=pt[2],den=b^2-4*xx-4*c,num=2*yy+b*xx+2*d,t);
+    if(den,t=num/den,if(num || 2*b*xx+4*d==0,next);t=(xx^2-4*e)/(2*b*xx+4*d));
+    my(y=(xx-b*t-2*t^2)/2);if(y^2!=subst(f,x,t),error("quartic inverse"));listput(out,t));Set(Vec(out))};
+scan(m,n,q,cap)={my(u=1-x^2,v=2*x,center=q^2*(1+x^2)^2,A=2*q^2*u*v,B=2*(m*u-n*v)*(n*u+m*v),cache=Map(),hits=Set([]),six=Map(),height=0,pairs=0);
+  for(i=1,2,for(j=i+1,4,my(ids=[i,j],rest=setminus([1,2,3,4],ids));forstep(rel=-1,1,2,my(ab=matrix(2,2,r,c,slots[ids[r],c])^-1*[A,rel*B]~,other=matrix(2,2,r,c,slots[rest[r],c])*ab,ts=Set([0]));
+    for(k=1,2,forstep(s=-1,1,2,my(f=center+s*other[k],vals);if(!mapisdefined(cache,f,&vals),vals=lifts(f,cap);mapput(cache,f,vals));ts=setunion(ts,vals)));
+    my(list=concat([[numerator(t),denominator(t)]|t<-ts],[[1,0]]));for(k=1,#list,my(par=list[k],row=score(center,ab,par[1],par[2]));pairs++;if(row[1],if(row[1]<6,error("lost square"));mapput(six,row[2],1);height=max(height,logint(row[2][1],10)+1);if(row[1]>=7,hits=setunion(hits,[row[2]])))))));
+  if(m==84 && n==-13,my(ab=[A,A-B]~,control=score(center,ab,2,9));if(control!=[7,[180625,138600,41496]],error("Bremner")));
+  print([m,n,q]," quartics ",#cache," parameter/layout trials ",pairs," distinct six+ ",#six," max center digits ",height," seven+ ",hits);hits};
