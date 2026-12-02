@@ -1,0 +1,6 @@
+coordinates(E,pt,gen,tors)={for(a=-12,12,for(b=-12,12,my(diff=ellsub(E,pt,elladd(E,ellmul(E,gen[1],a),ellmul(E,gen[2],b))));if(#ellmul(E,diff,tors)==1,return([a,b]))));error("coordinate window")};
+indexcheck(h,k)={my(t=if(h*k==2,3,2),m=1-t^2,n=2*t,q=1+t^2,l=m+k*n,L=l^2,B=-4*(h*q^2+k*(m^2-n^2)),C=2*q^2-12*k*m*n,b0=B/L,c=C/L,E=ellinit([0,C,0,-B^2-4*L^2,2*B^2*L-4*C*L^2]),P=[-2*L,2*B*l],Q,v,em=ellminimalmodel(E,&v),model=em[1..5],gen);
+  if(abs(h)==1,my(t0=if(h==k,-t,(1-t)/(1+t)),y0=(1+t0^2)*(m-if(h==k,1,-1)*h*n)/l,x0=2*(y0+t0^2)+b0*t0);Q=[L*x0,l^3*((b0^2-4*x0-4*c)*t0-b0*x0+2*b0)/2],Q=[8*q^2+2*L,32*if(h*k==2,n,m)*q^2]);
+  if(model==[0,-1,0,-1108,14212],gen=[[28,66],[6,88]],if(model==[0,-1,0,-1808,26112],gen=[[2,150],[42,150]],if(model==[0,-1,0,-4033,63937],gen=[[67,300],[81,512]],error("unexpected model"))));
+  if(!prod(i=1,2,ellisoncurve(em,gen[i])),error("database point"));my(tors=elltors(em)[1],a=coordinates(em,ellchangepoint(P,v),gen,tors),b=coordinates(em,ellchangepoint(Q,v),gen,tors),det=abs(a[1]*b[2]-a[2]*b[1]));if(det!=1 || tors!=if(abs(h)==1,4,2),error("index certificate"));print([h,k]," at ",t," coordinates ",[a,b]," index divides ",det," torsion divides ",tors)};
+forstep(k=-1,1,2,for(h=-2,2,if(h,indexcheck(h,k))));
