@@ -47,7 +47,7 @@ def successors(seed, transforms, threshold=5):
     return found
 
 
-def study(depth):
+def study(depth, cross_bridges=False):
     known = (180625,138600,41496)
     transforms = matrices()
     frontier = {known}
@@ -81,7 +81,46 @@ def study(depth):
                     for row in (matrix[3:6],matrix[6:9]))]
             winners.update(successors(seed,filters[residues],7))
         print('four-square bridges:',len(bridges),'seven-square destinations:',sorted(winners),flush=True)
+        if cross_bridges:
+            arrivals = set()
+            for bridge in sorted(bridges):
+                states = successors(bridge,transforms,5)
+                arrivals.update(states)
+                winners.update(key for key,count in states.items() if count >= 7)
+            frontier = arrivals - visited
+            print('new immediate arrivals:',len(frontier),flush=True)
+            crossed = set()
+            while frontier:
+                further = set()
+                for seed in sorted(frontier):
+                    states = successors(seed,transforms,5)
+                    further.update(states)
+                    winners.update(key for key,count in states.items() if count >= 7)
+                crossed.update(frontier)
+                frontier = further - crossed - visited
+                print('expanded beyond bridges:',len(crossed),'pending:',len(frontier),flush=True)
+            print('one-bridge closure:',len(visited | crossed),'seven-square winners:',sorted(winners),flush=True)
+            if '--isolated' in argv:
+                processed_high = set(visited)
+                processed_low = set(bridges)
+                frontier = set(crossed)
+                while frontier:
+                    high,low = set(),set()
+                    for seed in frontier:
+                        for key,count in successors(seed,transforms,4).items():
+                            (high if count >= 5 else low).add(key)
+                            if count >= 7:
+                                winners.add(key)
+                    processed_high.update(frontier)
+                    for seed in low - processed_low:
+                        states = successors(seed,transforms,5)
+                        high.update(states)
+                        winners.update(key for key,count in states.items() if count >= 7)
+                    processed_low.update(low)
+                    frontier = high - processed_high
+                    print('isolated bridges: high',len(processed_high),'low',len(processed_low),'pending',len(frontier),flush=True)
+                print('isolated-bridge winners:',sorted(winners))
 
 
 if __name__ == '__main__':
-    study(int(argv[1]) if len(argv)>1 else 3)
+    study(int(argv[1]) if len(argv)>1 else 3, '--cross' in argv[2:])
