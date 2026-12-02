@@ -1,0 +1,3 @@
+read("boyer_19_split.gp");
+check19()={my(gs=apply(k->part19(form19(k)),[8,11,30]),lam=splitlambda,transforms=[[(x-lam),(x-1)],[lam*(x-1),x-lam],[lam,x]],classes=Set([[1,1,1]]),nf=nfinit(splitfield));foreach(transforms,m,my(row=vector(3));for(j=1,3,my(g=gs[j],image=sum(i=0,2,polcoef(g,i)*m[1]^i*m[2]^(2-i)),scale=polcoef(image,2),conj=liftall(g));conj=subst(conj,y,-splitrad);if(image!=scale*g&&image!=scale*conj,error("not a factor permutation"));if(!issquare(norm(scale),&v),error("scale norm"));my(re=trace(scale)/2,k=canon19(if(re+v,2*(re+v),re)));if(!nfeltissquare(nf,scale/k),error("scale class"));row[j]=k);classes=setunion(classes,[row]));if(classes!=sieve19(151)||#classes!=4,error("orbit mismatch"));print("single normalized joint class verified")};
+check19();
