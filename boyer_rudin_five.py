@@ -61,6 +61,15 @@ def scan(bound=24, gp=None):
         assert len(flags) == len(pending) and set(flags) <= {'0', '1'}
         left = [item for item, flag in zip(pending, flags) if flag == '1']
         print('combined', totals[0]-len({(a,b) for a,b,_ in left}), len(left), left[:1])
+        from boyer_rudin_points import published_points, finite_centers
+        rows = published_points()
+        final = []
+        for major, minor, mask in left:
+            centers = finite_centers(mask, rows)
+            if centers is None or centers:
+                final.append((major, minor, mask, centers))
+        print('with solved points', totals[0]-len({v[:2] for v in final}), len(final), final[:1])
+        print('finite hits', [v for v in final if v[3]])
 
 
 if __name__ == '__main__':
