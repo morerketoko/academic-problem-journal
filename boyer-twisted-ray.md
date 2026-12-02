@@ -29,3 +29,25 @@ for(a=-1,1,for(b=-1,1,if(a||b,twistedray(17,2,1,a,b))))
 Only `(p,h)=(5,1)` produces a hit: center 180625 and basic offsets 41496,138600. Independent integer-root check: the pairs of roots `(289,527)` and `(205,565)` give offsets 97104 and 138600 and primitive hypotenuses 25 and 85. In particular the certificate recovers the known solution in the search itself rather than merely calling a separate positive-control grid counter.
 
 With the six additional inert-prime filters disabled, `twistedray(17,2,1,0,-1,1)` tests 13073 shifts, produces 2216 candidates, and again yields only that grid. The ordinary one-prime regression `ray(12,11,2)` remains `[12,11,44,36,5]`.
+
+## A fixed complete pair: no bound on the other prime power
+
+Let `c=25*p^h` with `p != 5` a split prime and `h>=1`. If there is a complete pair with primitive hypotenuse prime to p, then the only primitive seven-square grid is Bremner. Indeed the other complete pair must carry the full p valuation by the lcm property. The p-free hypotenuse must be 5 or 25 (hypotenuse 1 gives no nonzero offset). Use `major=1,minor=0`: the second harmonic is now a constant. All leading terms, integrality conditions and template cases in the proof above remain valid since the first harmonic has positive order. The scale is `5^max(|a|,|b|)`; use a factor of this scale in D for a single square and its square for a product. Take `b=1,2` since changing its sign only negates the constant offset. Retain all signs of `a` and enforce `max(|a|,b)=2`. Thus no orientation or admissible hypotenuse is omitted.
+
+```gp
+for(b=1,2,for(a=-2,2,if(max(abs(a),b)==2,twistedray(5,1,0,a,b))))
+```
+
+| a,b | shifts | candidates before removing p=5 | peak |
+|---|---:|---:|---:|
+| -2,1 | 457 | 148 | 6 |
+| 2,1 | 457 | 148 | 6 |
+| -2,2 | 390 | 126 | 5 |
+| -1,2 | 360 | 123 | 7 |
+| 0,2 | 349 | 118 | 5 |
+| 1,2 | 360 | 123 | 6 |
+| 2,2 | 390 | 126 | 5 |
+
+The only hit is `(p,h)=(17,1)`. An independent small check generated primitive Pythagorean triples `u²+v²<=10000`, sorted offsets by hypotenuse, combined hypotenuses from `{p^h,5p^h,25p^h}` and `{5,25}` of lcm `c<=10000`, and checked the nine integer entries directly. It found 266 pairs and just `(180625,41496,138600)`.
+
+For `c=q*p^h`, `q=5,13,17,29,37`, `p!=q`, the same p-free-pair condition instead gives **no hits**. Reproduce with `forprime(q=5,37,if(q%4==1,for(a=-1,1,twistedray(q,1,0,a,1))))`. In all 15 runs the peak was at most six. Neither conclusion covers two p-divisible complete hypotenuses with no p-free complete pair.
