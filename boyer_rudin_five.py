@@ -70,6 +70,7 @@ def scan(bound=24, gp=None):
                 final.append((major, minor, mask, centers))
         print('with solved points', totals[0]-len({v[:2] for v in final}), len(final), final[:1])
         print('finite hits', [v for v in final if v[3]])
+        return final
 
 
 if __name__ == '__main__':

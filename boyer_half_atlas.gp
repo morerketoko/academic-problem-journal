@@ -1,0 +1,6 @@
+read("boyer_half_six.gp");
+read("boyer_half_orbits.gp");
+atlastriples=[[5,12,29],[7,19,26],[4,15,34],[4,19,34],[1,18,37],[17,21,38],[13,31,57],[18,23,28],[10,13,23],[8,23,38],[2,21,44]];
+for(j=1,#atlastriples,my(v=atlastriples[j],a=v[1],b=v[2],c=v[3]);if(issquare(c^2-a^2)&&issquare(c^2-b^2),error("endpoint"));if(refined(a,b,c)!=[[],[]],error("incomplete triple")));print("eleven certified");
+knownorbit()={my(ds=[247,1403,1897],es=apply(d->d^2,ds),a=ds[1],b=ds[2],c=ds[3],rs=[-a*b-a*c-b*c,-a*b+a*c+b*c,a*b-a*c+b*c,a*b+a*c-b*c],z=2*180625/168-247,roots=vector(3,i,if(issquare(z^2-es[i],&root),root,error("known pair"))),l=prod(j=2,4,rs[1]-rs[j]),vs=vector(3,i,-l/(rs[1]-rs[i+1])),ec=halfcurve(es,1),expected=refined(a,b,c),actual=Set([]));for(j=0,3,my(s=vector(3,i,if(i<3&&bittest(j,i-1),-roots[i],roots[i])),t=z^2+s[1]*s[2]+s[2]*s[3]+s[1]*s[3],y=(s[1]+s[2])*(s[2]+s[3])*(s[3]+s[1]),v=l/(t-rs[1]));if(!ellisoncurve(ec,[t,y])||ellmul(ec,[t,y],2)[1]!=z^2,error("known half"));actual=setunion(actual,[[vector(3,i,halfclass([t,y],es,i)),concat([1],vector(3,i,squarepart(-vs[i]*halfclass([v,0],vs,i))))]]));if(#actual!=4||expected!=[[actual],[]],error("known orbit mismatch"));print("known Bremner orbit verified")};
+knownorbit();
