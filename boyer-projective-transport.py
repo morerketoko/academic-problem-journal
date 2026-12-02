@@ -25,13 +25,18 @@ def frame(points):
     return tuple(tuple(weight*val for val in vec) for weight,vec in zip(weights,base))
 
 
-def sweep():
-    assert all(any(abs(dot(p,cross(q,r)))==1 for p,q,r in combinations(sub,3)) for sub in combinations(GRID,7))
+def frame_maps():
     targets=list(filter(None,map(frame,permutations(GRID,4))));maps=set()
     for source in filter(None,map(frame,combinations(GRID,4))):
         adj=[cross(source[(j+1)%3],source[(j+2)%3]) for j in range(3)]
         for target in targets:
             maps.add(norm(tuple(sum(target[k][i]*adj[k][j] for k in range(3)) for i in range(3) for j in range(3))))
+    return targets,maps
+
+
+def sweep():
+    assert all(any(abs(dot(p,cross(q,r)))==1 for p,q,r in combinations(sub,3)) for sub in combinations(GRID,7))
+    targets,maps=frame_maps()
     incidence=Counter();best=Counter();weights=Counter();hits=set();near=set();known=(180625,138600,41496)
     for mat in maps:
         rows=(mat[:3],mat[3:6],mat[6:]);image=tuple(norm(tuple(dot(row,pt) for row in rows)) for pt in GRID)
