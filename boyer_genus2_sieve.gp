@@ -1,0 +1,11 @@
+curve(x)=(3-x^2)^2+4*x*(2-x^2)*(x^2-1);
+monic(u)=u/pollead(u);
+jadd(f,L,R)={my(a=L[1],v=L[2],b=R[1],w=R[2]);if(poldegree(a)==0,return(R));if(poldegree(b)==0,return(L));my(eg=gcdext(a,b),eg2=gcdext(eg[3],v+w),d=eg2[3],u=monic(a*b/d^2),s=(eg2[1]*eg[1]*a*w+eg2[1]*eg[2]*b*v+eg2[2]*(v*w+f))/d);s%=u;while(poldegree(u)>2,u=monic((f-s^2)/u);s=(-s)%u);[u,s]};
+jmul(f,P,n)={my(A=[1,0]);while(n,if(n%2,A=jadd(f,A,P));n\=2;if(n,P=jadd(f,P,P)));A};
+orderj(f,P,card)={my(o=card,fac=factor(card));if(jmul(f,P,o)!=[1,0],error("cardinality"));for(i=1,matsize(fac)[1],my(q=fac[i,1]);while(o%q==0 && jmul(f,P,o/q)==[1,0],o/=q));o};
+primeinfo(p)={my(f=Mod(1,p)*curve(x),P=[x+Mod(1,p),Mod(-2,p)],Q=[x-Mod(1,p),Mod(-2,p)],card=subst(hyperellcharpoly(f),x,1),a=orderj(f,P,card),b=orderj(f,Q,card));[p,a,b,lcm(a,b)]};
+jkey(D)=concat(vector(3,i,lift(polcoef(D[1],i-1))),vector(2,i,lift(polcoef(D[2],i-1))));
+data(p,M)={my(info=primeinfo(p),h=info[4]/gcd(info[4],M),a=info[2]/gcd(info[2],h),b=info[3]/gcd(info[3],h));if(lcm(a,b)<3,return(0));my(f=Mod(1,p)*curve(x),P=jmul(f,[x+Mod(1,p),Mod(-2,p)],h),Q=jmul(f,[x-Mod(1,p),Mod(-2,p)],h),logs=Map(),D=[1,0],want=Map(),out=List(),r=1,l);
+  for(i=0,a-1,mapput(logs,jkey(D),i);D=jadd(f,D,P));if(D!=[1,0]||#logs!=a,error("subgroup"));D=Q;while(!mapisdefined(logs,jkey(D),&l),if(r>=b,error("relation not found"));D=jadd(f,D,Q);r++);if(b%r,error("relation"));
+  for(t=0,p-1,my(v=Mod(t,p),y);if(issquare(2-v^2)&&issquare(curve(v),&y),forstep(s=-1,1,2,my(pt=jmul(f,[x-v,s*y],h));mapput(want,jkey(pt),[pt,if(h==1,t,-1)]))));if(p%4==1,mapput(want,jkey([1,0]),[[1,0],if(h==1,p,-1)]));
+  my(tab=Mat(want),minus=[1,0],negQ=[Q[1],-Q[2]]);for(j=0,r-1,for(k=1,matsize(tab)[1],my(c);if(mapisdefined(logs,jkey(jadd(f,tab[k,2][1],minus)),&c),listput(out,[c,j,tab[k,2][2]])));minus=jadd(f,minus,negQ));print([p,h,a,r,l,Vec(out)])};
