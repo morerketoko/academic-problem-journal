@@ -1,0 +1,3 @@
+squaretests(z,s,e,h)={my(row=[[26,13,198,1],[6,1,66,5],[-54,3,-22,-1]][s+2]);[z,5*(z+11*e),5*e*(z+36*e),h*(z+row[1]*e),row[4]*e*h*(row[2]*z+row[3]*e)]};
+checkreflection(s)={my(a='x,b=36*(a+11)/(a+36),idx=s+2,plus=squaretests(a,s,1,[35,15,-5][idx]),minus=squaretests(b,-s,-1,[70,10,-10][idx]),d=[30,10,10][idx],f=[10,10,30][idx],xx=72+a+396/a,xxp=72-b-396/b);if(minus*plus[3]!=[36*plus[2],625*plus[1],22500,d^2*plus[4],f^2*plus[5]],error("square tests"));if(36*(b-11)/(36-b)!=a || xxp!=25*xx/(xx-25) || 1-50/xxp!=-(1-50/xx),error("coordinates"));print("verified reflection for s=",s)};
+for(s=-1,1,checkreflection(s));
