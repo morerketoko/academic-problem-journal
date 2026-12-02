@@ -15,3 +15,6 @@ fivestatus(kk,{effort=0})={
     if(!rr[2],my(out=exc);foreach(torscoords(curve),xx,if(#inds==4 && !xx,next);out=setunion(out,fiveback(kk,if(#inds==3,xx/model[4],model[4]/xx-model[5]))));return(["finite",inds,out]));
     if(rr[2]+2>12,next);my(tags=[[1,1,1]]);foreach(concat(tors[3],rr[4]),pt,my(cc=fivekummer(shift,pt));tags=setunion(tags,Set(apply(prev->vector(3,idx,sqclass(prev[idx]*cc[idx])),tags))));if(#tags==2^(rr[2]+2) && !setsearch(tags,model[3]),return(["class",inds,exc])));return(["open"]);
 };
+fiveatlas(bound)={
+  my(cert=edgecomplete(bound),left=List(),closed=List());foreach(cert[3],kk,my(res=fivestatus(kk,1));if(res[1]=="open",res=fivestatus(kk,2));if((res[1]=="finite" || res[1]=="class") && !#res[3],listput(closed,kk),listput(left,[kk,res])));return([cert[1],cert[2],#cert[3],#closed,Vec(left)]);
+};
