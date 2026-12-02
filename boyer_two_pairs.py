@@ -40,7 +40,10 @@ def exact(first, second, layout):
 
 
 def scan(bound, primes):
-    entries = roots(bound)
+    return scan_entries(roots(bound), primes)
+
+
+def scan_entries(entries, primes):
     forms = sorted({(sign * aa, sign * bb, dd) for group in LAYOUTS for aa, bb, dd in group for sign in (1, -1)})
     indices = [[forms.index((sign * aa, sign * bb, dd)) for aa, bb, dd in group for sign in (1, -1)] for group in LAYOUTS]
     localsieve = []

@@ -1,0 +1,19 @@
+# A periodic two-square sieve uniform in both twists
+
+Let `g=(2+i)/(2-i)` and fix **any** rational Gaussian numbers `A,B` of norm one. A complete pair at square center can be specified by a unit rotation `w`: its signed offset divided by the center is `Im(w²)`, since `1±Im(w²)=(Re(w)±Im(w))²`. Consider rotations `A*g^k,B*g^j`. In a full period in each integer exponent, the fraction of ordered pairs `(k,j)` compatible with seven squares is **less than one in two trillion**, independent of A and B. This is a bound on exponent pairs, not a probability distribution on grids or a universal uniqueness theorem. In particular it permits exceptional infinite sparse sets.
+
+**Proof of uniformity.** Choose odd primes r for which `ell=4r-1` is prime. Since ell is inert, every norm-one Gaussian rational is integral and invertible there (conjugation fixes the unique valuation). Its residue is in the norm-one cyclic group of order `4r`; its square lies in the order-`2r` subgroup. Test that `g^4=(-527-336i)/625` is nonidentity mod ell; it then generates the subgroup H of prime order r. Conditional on the parity of k, as k varies modulo `2r`, `(A*g^k)^2` runs bijectively through either H or `-H`. These cosets have the same multiset of imaginary parts, since inversion preserves H and negates the imaginary part. The same independently holds for j and B. This excludes no denominator exceptions: reduction at inert ell works even if a rational expression for a rotation was not initially in lowest terms.
+
+For each layout the four unknown cells have normalized values `1±W1,1±W2` with W1,W2 the old six linear forms in `boyer_two_pairs.py`. At least two of the four must be squares. Fix their indices *once for all primes*. For each ell enumerate the r possible imaginary parts for each of the two input offsets, counting all ordered pairs making both chosen cells quadratic residues, zero included. After conditioning on the two parities, reduction modulo the distinct r's is independent by the Chinese remainder theorem. For this fixed pattern the exact fraction surviving all tested primes is the product of the local counts divided by `r²` at each prime. Sum over `6*binomial(4,2)=36` patterns for an upper bound, not an assertion of disjointness. The resulting classes repeat with common period `2*product(r)`. No conjecture on infinitely many prime pairs is used.
+
+`python -B boyer_exponent_density.py 650 1/2000000000000` uses rational arithmetic and 25 distinct r's, the largest 617. The sum is approximately `4.39678e-13`. Independent test: at ell=11,19, explicitly running `k,j=0..29` with twists `A=1,B=(15+8i)/17` gave exactly `4*N_3*N_5` survivors for **each** of the 36 patterns, matching the local multiplicities N; 30 is the joint period. A stronger conclusion such as zero density does not follow from this finite set of primes.
+
+**Exact nonperiodic box checks.** `boyer_square_support.py` enumerates the complete normalized offsets with hypotenuse dividing `D=product(p^E)` by Gaussian factorization: take each exponent from `-E` to `E` in the leg rotation and retain the absolute imaginary part of its square. Opposite exponent vectors are conjugates, and the computed count is checked against `(product(2E+1)-1)/2`. The integer sieve and final nine-cell integer tests are those in `boyer_two_pairs.py`. The lcm lemma makes this exhaustive for every primitive square center `c²` with `c|D`, regardless of the layout or number of complete pairs.
+
+| Command arguments (prime:exponent) | offsets | pair/layout candidates after sieve | exact classes |
+|---|---:|---:|---|
+| `5:8 13:5 17:6 29:4` | 10939 | 1 | Bremner |
+| `5:64 17:64` | 8320 | 4 | Bremner |
+| `5:4 13:4 17:4 29:4 37:4` | 29524 | 18 | Bremner |
+
+Run each row with `python -B boyer_square_support.py` followed by its arguments. The canonical hit is `(180625,138600,41496)`. These are divisor boxes, not claims about all centers smaller than their largest member.
