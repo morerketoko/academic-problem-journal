@@ -1,0 +1,10 @@
+read("boyer_section_intersections.gp");
+points(f,height)={my(fac=factor(f),sz=matsize(fac)[1],ratio=f/prod(i=1,sz,fac[i,1]^fac[i,2]),c=polcoef(ratio,0),sq=prod(i=1,sz,fac[i,1]^(fac[i,2]\2)),sf=core(numerator(c)*denominator(c))*prod(i=1,sz,fac[i,1]^(fac[i,2]%2)));
+  if(ratio!=c || poldegree(sf)<5 || poldegree(gcd(sf,deriv(sf)))!=0,error("unexpected branch divisor"));my(w);if(!issquare(polcoef(f/(sf*sq^2),0),&w) || f!=w^2*sf*sq^2,error("squareclass"));
+  my(pts=hyperellratpoints(subst(sf,z,x),height),roots=if(poldegree(sq)>0,nfroots(,sq),[]));[poldegree(sf),setunion(Set([pt[1]|pt<-pts]),Set(roots))]};
+single(height)={my(cache=Map(),ds=Set([]),hits=Set([]),dirs=Set([]),attempts=0);
+  for(i=1,2,for(j=i+1,4,my(ids=[i,j],rest=setminus([1,2,3,4],ids));forstep(rel=-1,1,2,my(ab=matrix(2,2,r,c,slots[ids[r],c])^-1*[1,0;0,rel],other=matrix(2,2,r,c,slots[rest[r],c])*ab,labels=[Vec(other[1,]),Vec(-other[1,]),Vec(other[2,]),Vec(-other[2,])]);
+    for(a=1,4,my(r=sections(labels[a][1],labels[a][2],1)[1],u=denominator(r),v=numerator(r),q=1+z^2,m=1-z^2,n=2*z,C=q^2*(u^2+v^2),A=2*q^2*u*v,B=2*(m*u-n*v)*(n*u+m*v));
+      for(b=1,4,if(a==b,next);my(ff=C+labels[b][1]*A+labels[b][2]*B,res);attempts++;if(!mapisdefined(cache,ff,&res),res=points(ff,height);mapput(cache,ff,res));ds=setunion(ds,[res[1]]);
+        for(l=1,#res[2],my(zz=res[2][l]);if(zz==0||abs(zz)==1,next);dirs=setunion(dirs,[zz]);if(!subst(u,z,zz),next);my(row=grid(zz,subst(r,z,zz),ids,rel));if(#row,hits=setunion(hits,[row]))))))));
+  print("height ",height," extra cell tests ",attempts," distinct polynomials ",#cache," squarefree degrees ",ds," nonparallel parameters ",dirs," seven+ ",hits);hits};
