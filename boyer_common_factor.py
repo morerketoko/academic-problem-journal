@@ -21,12 +21,12 @@ WEIGHTS = [(first, left*second, right*third)
            for left, right in product((1, -1), repeat=2)]
 
 
-def scan(bound, square_center=False):
+def scan(bound, square_center=False, norm_rows=None):
     counts = [0, 0, 0, 0]
     largest = 0
     hits = set()
     controls = set()
-    for norm, rows in directions(bound).items():
+    for norm, rows in (directions(bound).items() if norm_rows is None else norm_rows):
         for triple in combinations(rows, 3):
             (ax, ay), (bx, by), (cx, cy) = triple
             counts[0] += 1
