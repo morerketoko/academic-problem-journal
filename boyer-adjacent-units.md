@@ -1,0 +1,20 @@
+# Closing the two adjacent-index lines in the Bremner mixed-valuation family
+
+In the `c=25*17^k` branch with complete hypotenuses of 5-valuations 1 and 2, **Bremner is the only grid with absolute 17 indices differing by one, with no bound on k**. Here are independently checkable upper and lower bounds that meet. This does not close other index gaps or other 5-valuations.
+
+Use the orientations and residue certificate in `boyer-twisted-band.md`: `g=(-15+8i)/17`, `h=(-3+4i)/5`, `U=Im(h²g^(2s)), V=Im(h⁴g^(2t))`. Except for the already resolved small three-pair centers, the two cells `1+U+V,1+2U+V` are rational squares and `s=-1, t=0 (mod M)`, with the 85-digit M recorded there. Thus on the absolute-gap-one branch the only possible lines are `s=t-1` and `s=-t-1`: all four equations are `s=±t±1`, and the other intercept fails modulo 1260.
+
+**An upper bound uniform on the two lines.** Write `A=h²/g²`, `B=h⁴`. On the plus line set `D=A+B`; on the minus line use `D=B-conj(A)`. Then `U+V=Im(D g^(2t))`. The square root T of `1+U+V` is a rational `{5,17}`-integer: its square is in that ring. With `W=Re(D g^(2t))`, `K=norm(D)`, we have `W²=K-(T²-1)²`. Consequently `X=-T²,Y=T W` satisfy `Y²=X³+2X²+(1-K)X`. The respective K values are `(26/85)²` and `(3192/2125)²`. For `m=6375`, `(x,y)=(m²(X+2/3),m³Y)` are still rational `{5,17}`-integers and satisfy `y²=x³+a x+b` with `a=-m⁴(1/3+K)`, `b=m⁶(-2/27+2K/3)`.
+
+|line|a|b|polynomial discriminant, decimal digits|
+|---|---:|---:|---:|
+|plus| -705089443359375 | -785226882019042968750 | 46 |
+|minus| -4277289675796875 | 95999073165584472656250 | 47 |
+
+Both polynomial discriminants `Delta=-4a³-27b²` are positive. Apply **L. Hajdu and T. Herendi, “Explicit bounds for the solutions of elliptic equations with rational coefficients”, Theorem 2**, using the constants in Theorem 1. Their height H is the maximum of the coprime numerator and denominator, not its logarithm. With two denominator primes and largest prime 17 the following coarse upward roundings suffice. From `Delta<10^48, |a|<10^16` their `c1=(32/3)*sqrt(Delta)*(8+log(Delta)/2)^4 < 10^34` and `c2=10^4 max(16a²,256 Delta^(2/3)) <10^50`. In Theorem 2 the bound on `log H(x)` is consequently less than `7*10^162 * 3^75 * 17^24 * 3^10 * 10^34 * 100² * 10^37 <10^400`. This uses natural logarithms and bounds the final parenthesis `41c1+log(e c2)` by `10^37`.
+
+At 17 the offset with nonzero index u has rational valuation `-2|u|`: at either Gaussian place the two reciprocal terms in its imaginary part have opposite valuations and the 5 twist is a unit. A zero-index term is integral at 17. Since `|s|` and `|t|` differ by one, the worst pole survives in `T²=1+U+V`, and `v17(x)=2-2k` for `k=max(|s|,|t|)>=1`. Hence `(2k-2)log(17)<=log H(x)`, giving in particular `|t|<=k<10^401`.
+
+**Contradicting a nonzero t.** Write `t=1260 b`; the `s` coordinate then has quotient `±b` in the lift from `(-1,0)`. For each prime r up to 1600, `boyer_adjacent_lock.py` enumerates all r possibilities for b modulo r on each line, retaining only simultaneous residues for the same two cells. It uses the independently cycle-checked moduli of `boyer_bremner_lifts.py`; no presumptive height bound is used in this sieve. Only 0 survives on both lines for 248 tested primes. Run `python -B boyer_adjacent_lock.py 1600`: output `248 668 True`, i.e. 1260 times the product of those distinct primes has 668 decimal digits and exceeds `10^650`. This divides t itself, since the primes divide its quotient by 1260. The upper bound forces `t=0`, hence `s=-1`. The two cells at that point are the known `373²` and `23²` after scaling by 180625.
+
+**Improved unconditional lower bound in this valuation branch.** Any different grid must therefore have `d=||s|-|t||>=M-1`: its residue modulo M is 1 or -1, and d=1 is closed. The explicit gap band for `N=25` in `boyer-twisted-band.md` gives `k>=d(d-512)/672`. Thus `k>10^167` for any different solution in this branch. This inference uses the original two-dimensional M, not the stronger modulus restricted to the adjacent lines.
