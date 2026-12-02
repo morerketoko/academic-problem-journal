@@ -9,9 +9,9 @@ fivequot(kk,inds)={
   my(poly=prod(idx=1,3,x+shift[idx]),curve=ellinit([0,polcoef(poly,2),0,polcoef(poly,1),polcoef(poly,0)]));return([curve,shift,tag,scale,anchor]);
 };
 fivekummer(shift,pt)={if(#pt==1,return([1,1,1]));return(vector(3,idx,sqclass(if(pt[1]+shift[idx],pt[1]+shift[idx],prod(j=1,3,if(j==idx,1,shift[j]-shift[idx]))))))};
-fivestatus(kk)={
+fivestatus(kk,{effort=0})={
   my(off=[0,4*kk,-4*kk,(kk-1)^2+8*kk,(kk-1)^2-8*kk],exc=[]);if(#Set(off)!=5,return(["collision"]));foreach(off,dd,exc=setunion(exc,fiveback(kk,-dd)));
-  for(mask=1,31,my(inds=select(idx->bittest(mask,idx-1),[1,2,3,4,5]));if(#inds!=3 && #inds!=4,next);my(model=fivequot(kk,inds),curve=model[1],shift=model[2],rr=ellrank(curve),tors=elltors(curve));
+  for(mask=1,31,my(inds=select(idx->bittest(mask,idx-1),[1,2,3,4,5]));if(#inds!=3 && #inds!=4,next);my(model=fivequot(kk,inds),curve=model[1],shift=model[2],rr=ellrank(curve,effort),tors=elltors(curve));
     if(!rr[2],my(out=exc);foreach(torscoords(curve),xx,if(#inds==4 && !xx,next);out=setunion(out,fiveback(kk,if(#inds==3,xx/model[4],model[4]/xx-model[5]))));return(["finite",inds,out]));
     if(rr[2]+2>12,next);my(tags=[[1,1,1]]);foreach(concat(tors[3],rr[4]),pt,my(cc=fivekummer(shift,pt));tags=setunion(tags,Set(apply(prev->vector(3,idx,sqclass(prev[idx]*cc[idx])),tags))));if(#tags==2^(rr[2]+2) && !setsearch(tags,model[3]),return(["class",inds,exc])));return(["open"]);
 };
