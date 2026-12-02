@@ -1,0 +1,11 @@
+read("boyer_19_split.gp");
+offsetdivisor19(M,cap)={my(ec=ellinit([0,0,0,-378900,11340000]),hit=0,product=1);forprime(p=7,cap,if(p==19||ec.disc%p==0,next);if(M%ellcard(ellinit(ec[1..5],p))==0,hit++;product*=p));[hit,product]};
+certjoint19()={my(moduli=concat([5040],vector(10,i,840*prime(i+4))),M=lcm(moduli),f=form19(30),b=polcoef(f,3),c=polcoef(f,2),d=polcoef(f,1),e=polcoef(f,0),ec=ellinit([0,c,0,b*d-4*e,d^2+e*(b^2-4*c)]));if(ellminimalmodel(ec)[1..5]!=[0,0,0,-378900,11340000],error("minimal model"));foreach(moduli,m,if(joint19(m,12000)!=[[0],[1],[],[]],error("extra class")));my(res=offsetdivisor19(M,100000));if(M!=313986271960080720||res[1]!=811||logint(res[2],10)!=3303,error("divisor certificate"));print([M,res[1],1+logint(res[2],10)] )};
+joint19(modulus,cap)={
+  my(f=form19(30),b=polcoef(f,3),c=polcoef(f,2),d=polcoef(f,1),e=polcoef(f,0),ec=ellinit([0,c,0,b*d-4*e,d^2+e*(b^2-4*c)]),base=[-4740/361,79200/6859],xx=b^2/4-c,other=[xx,(b*xx+2*d)/2],ts=[[0],[-6060/361,0],[-60/19,0]],fs=apply(form19,[-19,8,11,30]),gs=apply(part19,[fs[2],fs[3],fs[4]]),alive=matrix(4,modulus,i,j,1),used=0);
+  ts=concat(ts,[elladd(ec,ts[2],ts[3])]);if(ellrank(ec)[1..2]!=[1,1]||elltors(ec)[1]!=4||ellsaturation(ec,[base],vecmax(factor(modulus)[,1])+1)!=[base]||elladd(ec,base,ts[2])!=other,error("basis or infinities"));
+  forprime(p=7,cap,if(numerator(ec.disc)%p==0||p==19,next);my(ep=ellinit(ec[1..5],p),ex=ellgroup(ep)[1]);if(modulus%ex,next);used++;my(g=Mod(1,p)*base,ord=ellorder(ep,g),keep=vector(p+1),split=issquare(Mod(2,p),&root),loc=if(split,vector(3,j,subst(liftall(gs[j]),y,root)),[]));keep[p+1]=1;
+    for(t=0,p-1,my(v=Mod(t,p));keep[t+1]=prod(j=1,4,issquare(subst(fs[j],x,v)))&&(!split||prod(j=1,3,issquare(subst(loc[j],x,v)))));
+    for(k=1,4,my(pt=if(k==1,[0],Mod(1,p)*ts[k]));for(n=0,ord-1,my(j=p+1);if(#pt==2,my(X=pt[1],Y=pt[2],den=b^2-4*X-4*c,num=2*Y+b*X+2*d);if(den,j=1+lift(num/den),if(!num&&2*b*X+4*d,j=1+lift((X^2-4*e)/(2*b*X+4*d)))));if(!keep[j],forstep(h=n+1,modulus,ord,alive[k,h]=0));pt=elladd(ep,pt,g)))
+  );my(out=vector(4,k,[j-1|j<-[1..modulus],alive[k,j]]));if(!alive[1,1]||!alive[2,2],error("lost infinity"));print([modulus,used,apply(length,out)]);if(vecmax(apply(length,out))<=20,print(out));out
+};
