@@ -1,0 +1,5 @@
+rankbox(h)={my(cc=ellminimalmodel(ellinit(ellfromeqn(y^2-h))));ellrank(cc)[1..2]};
+rankprofile(m,n,q,sg)={my(c=q^2*(1+x^2),f=2*q^2*x,g=2*(m-n*x)*(n+m*x),a=c+f+g,b=c-f-g,d=c+sg*(f-g),ww=q^2-4*m^2+4*m^2*x^2,extra=q-sg*2*n*x,rows=[rankbox(a*b),rankbox(a*d),rankbox(b*d),rankbox(ww*extra*(q+m)*(1+x)),rankbox(ww*extra*(q-m)*(1-x))]);print([m,n,q,sg,rows,vecsum([r[2]|r<-rows])])};
+for(sg=-1,1,rankprofile(3,4,5,sg));
+audit(sg)={my(m=3,n=4,q=5,c=q^2*(1+x^2),f=2*q^2*x,g=2*(m-n*x)*(n+m*x),a=c+f+g,b=c-f-g,d=c+sg*(f-g),ww=q^2-4*m^2+4*m^2*x^2,extra=q-sg*2*n*x,curves=apply(h->ellminimalmodel(ellinit(ellfromeqn(y^2-h))),[a*b,a*d,b*d,ww*extra*(q+m)*(1+x),ww*extra*(q-m)*(1-x)]),tested=List());if(curves[2][1..5]!=curves[3][1..5],error("missing repeated factor"));forprime(p=7,47,if(poldisc(a*b*d)%p==0||prod(j=1,5,curves[j].disc)%p==0,next);my(ct=sum(t=0,p,prod(j=1,3,my(h=[a,b,d][j]);1+kronecker(if(t==p,polcoef(h,2),subst(h,x,t)),p))));if(p+1-ct!=sum(j=1,5,ellap(curves[j],p)),error("Frobenius trace"));listput(tested,p));print([sg,curves[2][1..5],Vec(tested)])};
+for(sg=-1,1,audit(sg));
