@@ -1,0 +1,34 @@
+forms=[97633*x^2-286310*x+83521,-40967*x^2-113830*x+222121,-96575*x^2+325410*x+277729,-138071*x^2+192030*x+319225,-179567*x^2+58650*x+360721];
+pointkey(pt,p)=if(#pt==1,-1,lift(pt[1])*p+lift(pt[2]));
+cover(i,j,k,n,d,M,bound)={
+  my(first=subst(forms[i],x,(n+x)/d)*d^2,second=subst(forms[j],x,(n+x)/d)*d^2,r=sqrtint(polcoef(first,0)),v=sqrtint(polcoef(second,0)));
+  if(r^2!=polcoef(first,0)||v^2!=polcoef(second,0),error("base"));
+  my(num=polcoef(first,1)-2*r*x,den=x^2-polcoef(first,2),f=(v^2*den^2+polcoef(second,1)*num*den+polcoef(second,2)*num^2)/v^2);
+  my(b=polcoef(f,3),c=polcoef(f,2),dd=polcoef(f,1),e=polcoef(f,0),E=ellinit([0,c,0,b*dd-4*e,dd^2+e*(b^2-4*c)]));
+  my(rk=ellrank(E,2),gen,tors=elltors(E),ts=[[0]],alive,used=List());
+  if(rk[1]!=2||rk[2]!=2||#rk[4]!=2,error("rank"));gen=ellsaturation(E,rk[4],23);
+  if(vecmax(factor(M)[,1])>=23,error("saturation"));
+  for(z=1,#tors[2],ts=concat(vector(tors[2][z],h,vector(#ts,s,elladd(E,ts[s],ellmul(E,tors[3][z],h-1))))));
+  alive=vector(#ts,z,[0..M^2-1]);
+  forprime(p=5,bound,
+    if((d*r*v*denominator([E.a2,E.a4,E.a6,gen,ts]))%p==0 || !Mod(E.disc,p),next);
+    my(ep=ellinit([0,E.a2,0,E.a4,E.a6],p),ex=ellgroup(ep)[1],h=ex/gcd(ex,M));if(h>12,next);
+    my(ok=Map(),before=Map(),fp=Mod(1,p)*f,np=Mod(1,p)*num,dp=Mod(1,p)*den,bp=Mod(b,p),cp=Mod(c,p),ddp=Mod(dd,p),kp=Mod(1,p)*forms[k]);
+    for(u=0,p-1,my(yy,uu=Mod(u,p),ff=subst(fp,x,uu),an=subst(np,x,uu),ad=subst(dp,x,uu),nn=n*ad+an,de=d*ad);
+      if(!nn && !de,error("singular parameter"));
+      if(!issquare(polcoef(kp,2)*nn^2+polcoef(kp,1)*nn*de+polcoef(kp,0)*de^2)||!issquare(ff,&yy),next);
+      forstep(s=-1,1,2,my(xx=2*(s*yy+uu^2)+bp*uu,pt=[xx,((bp^2-4*xx-4*cp)*uu-bp*xx-2*ddp)/2]);if(!ellisoncurve(ep,pt),error("map"));mapput(before,pointkey(pt,p),1);mapput(ok,pointkey(ellmul(ep,pt,h),p),1)));
+    if(issquare(subst(kp,x,n/Mod(d,p))),my(pt=[bp^2/4-cp,ddp-bp*cp/2+bp^3/8]);if(!ellisoncurve(ep,pt),error("infinity"));mapput(before,-1,1);mapput(before,pointkey(pt,p),1);mapput(ok,-1,1);mapput(ok,pointkey(ellmul(ep,pt,h),p),1));
+    my(check=0);for(t=0,p,my(vals=vector(3,z,if(t==p,polcoef(forms[[i,j,k][z]],2),subst(forms[[i,j,k][z]],x,t))));if(kronecker(vals[3],p)>=0,check+=(1+kronecker(vals[1],p))*(1+kronecker(vals[2],p))));if(check!=#before,error("original fiber count"));
+    my(g1=ellmul(ep,gen[1]*Mod(1,p),h),g2=ellmul(ep,gen[2]*Mod(1,p),h),o1=ellorder(ep,g1),o2=ellorder(ep,g2));
+    if(M%o1||M%o2,error("quotient"));
+    for(z=1,#ts,my(base=if(#ts[z]==1,[0],ellmul(ep,ts[z]*Mod(1,p),h)),res=matrix(o1,o2));
+      for(a=1,o1,my(pt=base);for(bb=1,o2,res[a,bb]=mapisdefined(ok,pointkey(pt,p));pt=elladd(ep,pt,g2));base=elladd(ep,base,g1));
+      alive[z]=select(id->res[(id\M)%o1+1,id%M%o2+1],alive[z]));
+    listput(used,p);if(!sum(z=1,#ts,#alive[z]),break));
+  if(issquare(subst(forms[k],x,n/d)) && !setsearch(alive[1],0),error("known point lost"));
+  my(left=sum(z=1,#ts,#alive[z]));print([i,j,k]," modulus ",M," primes ",#used," last ",used[#used]," survivors ",left," from ",#ts*M^2);left;
+};
+default(parisize,67108864);
+if(cover(1,3,2,0,1,60,239)||cover(1,4,2,0,1,12,31)||cover(2,4,3,-201,224,420,20000),error("exclusion"));
+cover(1,3,4,0,1,120,2000);cover(2,4,5,-201,224,120,2000);
