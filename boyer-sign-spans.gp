@@ -1,0 +1,22 @@
+q=[23,205,289,373,425,527,565];
+rel(v)=[v[3]+v[1]-2*v[2],v[5]+v[1]-v[2]-v[4],v[6]+v[1]-2*v[4],v[7]+2*v[1]-v[2]-2*v[4]];
+sq(v)=vector(7,j,v[j]^2);
+sg(m)=vector(7,j,if(j==1||!bittest(m,j-2),1,-1));
+pts=vector(64,m,vector(7,j,q[j]*sg(m-1)[j])~);
+cols=vector(64,m,rel(vector(7,j,q[j]^2*sg(m-1)[j]))~);
+slots=[[1,-1,-1],[1,-1,0],[1,-1,1],[1,0,-1],[1,0,0],[1,1,-1],[1,1,0]];profile=Map();hits=[];
+record(tag)={my(n=0);mapisdefined(profile,tag,&n);mapput(profile,tag,n+1)};
+eqrank(ss)={my(eq=List());for(i=1,6,for(j=i+1,7,if(ss[i,]*q[j]==ss[j,]*q[i],listput(eq,(slots[i]/q[i]^2-slots[j]/q[j]^2)~))));return(matrank(Mat(Vec(eq))))};
+roots(f,t)={my(ff=factor(f));return(select(v->v!=oo,vector(matsize(ff)[1],i,my(z=ff[i,1]);if(poldegree(z,t)==1,-polcoef(z,0,t)/polcoef(z,1,t),oo))))};
+check(ss,k)={if(!prod(i=1,6,k[i]),return());my(pt=ss*[k[1]*k[2],k[1]*k[4],k[2]*k[4],k[3]*k[4]]~,s=sq(pt));if(rel(s)!=[0,0,0,0],error("invalid grid"));my(a=s[4]-s[1],b=s[2]-s[1],c=s[1]+a+b);if(#Set([0,abs(a),abs(b),abs(a+b),abs(a-b)])==5,hits=setunion(hits,[[c,min(abs(a),abs(b)),max(abs(a),abs(b))]/gcd([a,b,c])]));};
+eqs(k)=[k[1]*k[6]-k[2]*k[5],k[1]*k[6]-k[3]*k[4]];
+linecheck(ss,k,t)={if(!prod(i=1,6,k[i]),return());my(g=gcd(eqs(k)));if(!g,error("full line"));foreach(roots(g,t),v,check(ss,subst(k,t,v)))};
+span(a,b,c)={
+  my(ss=Mat([pts[1],pts[a+1],pts[b+1],pts[c+1]]));if(eqrank(ss)==2,record(1);return());
+  my(m=Mat([cols[a+1],cols[b+1],cols[c+1],cols[bitxor(a,b)+1],cols[bitxor(a,c)+1],cols[bitxor(b,c)+1]]),ker=matker(m),d=matsize(ker)[2]);if(matrank(ss)!=4,error("dependent roots"));
+  if(d==2,linecheck(ss,ker*[x,1]~,x);if(eqs(ker[,1])==[0,0],check(ss,ker[,1]));record(2);return());
+  if(d!=3,error("unexpected rank"));my(k=ker*[x,y,1]~,f=eqs(k),g=gcd(f),el=polresultant(f[1],f[2],x));if(!el||poldegree(g,x)>0||poldegree(g,y)>0,error("common component"));
+  foreach(roots(el,y),v,linecheck(ss,subst(k,y,v),x));linecheck(ss,ker*[x,1,0]~,x);if(eqs(ker[,1])==[0,0],check(ss,ker[,1]));record(3);
+};
+for(a=1,61,for(b=a+1,62,for(c=b+1,63,span(a,b,c))));print(Mat(profile));print(hits);
+for(a=1,62,for(b=a+1,63,if(eqrank(Mat([pts[1],pts[a+1],pts[b+1]]))!=2,error("unresolved boundary"))));
