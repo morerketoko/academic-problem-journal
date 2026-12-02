@@ -1,4 +1,3 @@
-default(parisize,268435456);
 support(f)={my(ff=factor(f),cc=factor(abs(content(f))));concat(concat([-1],Vec(cc[,1])),Vec(ff[,1]))};
 faithful(s,t)={my(classes=[1]);for(j=1,#s,my(v=core(numerator(subst(s[j],z,t))*denominator(subst(s[j],z,t))));if(!v,return(0));classes=Set(concat(classes,[core(v*d)|d<-classes]));if(#classes!=2^j,return(0)));1};
 catalog(kind,cap)={my(m=1-z^2,n=2*z,q=1+z^2,l=if(kind==1,q,m+n),L=l^2,b=if(kind==1,-4*(m^2-n^2)/L,0),c=if(kind==1,2,(2*q^2-12*m*n)/L),a2=8*q^2,a4=if(kind==1,64*m^2*n^2,16*(m^2-n^2)^2),E=ellinit([0,a2,0,a4,0]),P=if(kind==1,[-4*q^2,-8*(m^2-n^2)*q],[4*(m+n)^2,16*(m+n)^2*q]),ts=[[0],[0,0]],tt=if(kind==1,13,6),out=Set([]));
