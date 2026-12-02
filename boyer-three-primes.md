@@ -1,7 +1,23 @@
-# Three distinct center primes: no cutoff on the third
+# 密切平面截面：两个互素整数各至少要有四种素因子
 
-There is no primitive seven-square grid with nonsquare center `C=p*q*r` for distinct primes `p<q<r` with `q<=10000`. This statement has no imposed search cutoff on r. It covers both omission types; it does not cover repeated primes or four or more prime factors.
+**命题。** 在 `boyer-osculating.md` 的显式六平方族内，令 z=u/v 既约，v>0。若非退化且有第七平方，则
 
-All three primes must split by the inert-prime obstruction. In each of the three complete opposite pairs take the Gaussian representative w of norm C. Because r occurs exactly once, conjugate each w as needed to make it divisible by the same chosen Gaussian prime over r. The remaining factor has norm pq. Unique factorization gives precisely four possibilities up to units: choose one of the two conjugate factors over each of p and q. Three distinct offsets must use three distinct choices. Their signed squares satisfy the inverse-direction test of `boyer-common-factor.md`; hence for each weighted triple we recover the only possible primitive common factor up to units. The test even allows composite norms for this factor. Testing every reconstructed layout therefore does not require a loop over r.
+    M=max(|u|,v)，   N=(|u|+v)/gcd(u+v,u−v)
 
-`python -B boyer_three_primes.py 10000` enumerated 740544 triples (185136 prime pairs). Of 1018 signed relations of square norm, 348 passed center and distinct-offset checks, yielding 472 layout visits after primitivity checks. None had a seventh square. Visits need not represent distinct layouts. The six-square control `(1105,840,264)` was recovered. For all 55 prime pairs up to 97 the four squared directions matched independent integer-coordinate enumeration modulo sign, with identical aggregate reconstruction results.
+各至少有四个不同的素因子，指数任意。M、N 互素：M 与 |u|+v 已互素，除以公因子不会改变这一点。因此两者合计至少需要八种不同素因子。这不排尽该族，更不是原问题的无解证明。
+
+**两个坐标图。** 上一证明已将要求化为 f(z)=P(z,1)、g(z)=z¹²P(−1/z,1) 同为有理平方（两个待验格至多相差参数变号）。变换 I(z)=−1/z 交换两式并乘以有理平方。在原图中按需用 I 把参数化至 |x|≤1，既约分母即 M。在第二图用 T(z)=(1−z)/(1+z)；T 自逆且与 I 交换，故仍能令 |x|≤1，此时分母为 N。第二图的两式为 (1+x)¹²(f,g)(T(x))/64，都是首一十二次整数多项式。变号不影响 M、N；零点及极点 0、±1、∞ 是原构造的退化方向。
+
+**四个分支上的辅助函数。** 下文在任一图中写 y²=f(x)、w²=g(x)。首一展开 y₊=x⁶(1+…)、w₊=x⁶(1+…) 在 h=1/x 的括号内均为 Z[[h]]：程序检查反向多项式与一个常数项为 1 的整数多项式的平方之差被 4 整除，再用 √(1+4s) 的整数系数展开（此处 s 无常数项）。因此在每个分母素数处正负两支均收敛，包括 p=2，无需假设 2 可逆。
+
+构造整数多项式 D、B、E、A，使 L=A+Ey+Bw+Dyw 在除 (++ ) 外的三个无穷远分支至少消失八阶。程序取 deg D≤54，约束 Dy₊ 和 Dw₊ 的 h¹ 至 h¹³ 系数为零，以及 Dy₊w₊ 的 h¹ 至 h⁷ 系数为零；以前两者和后者的多项式部分分别为 B、E、A。这样在三个非 (++ ) 分支，所有多项式部分抵消，剩余项至少为 h⁸。`matkerint` 求整数核；LLL 只负责挑系数较小的 D，不承担排除性证明。`cert` 重新逐支以级数验阶，并检查多项式系数均整。
+
+**整除与非零。** 若 x 的既约分母 d 至多有三个不同素因子，每个 p|d 选定一对符号，表示 y,w 在该处对应的收敛分支。四种符号中至少缺一种；整体改变 y,w 的符号可使缺失的正是 (++ )。于是每处都有 ordₚ(L)≥8 ordₚ(d)。其余有限素处 x 整，两根也整，所以 L 是被 d⁸ 整除的有理整数。L 不会等于零：其四个符号共轭之积为
+
+    (A²+E²f−g(B²+D²f))²−4f(AE−gBD)²。
+
+两图各自产生的这个整系数多项式都恰为 42 次，`nfroots` 验证均无有理根。
+
+**可复核的高度界。** 在 |x|≤1，用多项式系数绝对值之和界定各项，得到 d⁸≤|L|≤B。对原图、第二图分别有 ⌊B^(1/8)⌋=28233、60576。原图因而给出 H(z)≤28233；第二图经 T 的逆变换至多增高一倍，给出 H(z)≤121152。`python -B boyer_osculating_scan.py 121152` 完整筛这个范围，只剩 49 个既约参数需逐项验整数平方，命中仅 −1、0、1。故若两个图中有任一分母至多含三种素因子，必没有非退化第七平方。实际上，分母素因子虽多但只占至多三种局部分支时也同样排除。
+
+复核辅助函数：在仓库根目录用 `gp -q -f -s 268435456` 执行 `read("boyer_three_primes.gp");bothcharts()`。输出两图的范数次数、整数 B 和向下取整的八次根；随后运行上述 Python 检查。
