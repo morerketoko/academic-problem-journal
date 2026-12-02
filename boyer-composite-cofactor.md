@@ -1,0 +1,19 @@
+# A cubic prime-power bound and a composite-cofactor exclusion
+
+Let C be the center of a primitive seven-square grid, assume C is not a square, and write `C=p^e m`, with p prime and p not dividing m. For **every** such exact prime-power factor, regardless of the offset ratio,
+
+    p^e ≤ 36 m³,    m > 100000.
+
+The first assertion is algebraic. The second combines the previous all-unit common-factor certificate with a new finite enumeration for mixed pairs. The cofactor m need not be prime or squarefree. This improves the general fifth-power bound from `boyer-thin-bound.md` and extends the numerical small-prime-cofactor exclusion. It does not exclude a center whose cofactors all exceed the cutoff.
+
+**Cubic bound.** At least three opposite pairs are complete because the center itself is not square. As in `boyer-prime-power.md`, p is an odd split prime, and at most one of the four distinct offsets is divisible by p. Write p=π·πbar. Orient the Gaussian integers for two p-unit complete offsets as π^e α1 and π^e α2, where N(αi)=m and the signed offset is the imaginary part of the squared Gaussian integer, up to sign. Absorb signs into the three-slot relation. Its coefficients c1,c2,c3 have absolute values (1,1,1) or a permutation of (1,1,2). Put S=c1 α1²+c2 α2². Then S≠0: cancellation would force equal weights and equal absolute offsets. In particular |S|≤3m.
+
+If all three chosen pairs are p-unit, orient the third the same way. The common-factor argument in `boyer-common-factor.md` yields p^e≤4m (a nonzero sum of three weighted Gaussian squares has modulus ≤4m), which suffices. Otherwise orient the mixed Gaussian integer as π^(e-j)πbar^j α3, where 1≤j≤e/2 and N(α3)=m. The slot relation says that π^(2e-2j)H is real, where
+
+    H=π^(2j)S+c3 πbar^(2j)α3².
+
+The second term is a unit at π, so H is nonzero. Conjugating shows πbar^(2e-2j) divides H. Since e≥2j, reduce H modulo πbar^(2j) to obtain πbar^(2j) dividing S. Taking absolute values gives p^j≤3m and p^(e-j)≤|H|≤4m p^j. Combining proves the cubic bound without assuming that the αi are prime or primitive. Also p² divides N(S), a necessary condition that identifies candidate p without scanning up to the height bound.
+
+**Exhaustion for m≤100000.** If three p-unit pairs are available, `boyer-common-factor.md` already excludes any seven-square example with this cofactor (its test covers m≤10^6). For the remaining case, list all Gaussian integers of norm m modulo units; retain conjugate choices and do not demand coprime coordinates. For each pair of their squares form every signed coefficient pattern (1,±1),(1,±2),(2,±1). Factor N(S); take split primes p not dividing m whose exponent in N(S) is at least two. For each exponent e≥2 within the cubic bound, require C nonsquare and 1 mod 24. Reconstruct the two forced offsets from π^(2e) and the two Gaussian squares. Complete all arrangements of those offsets, requiring a third complete offset divisible by p² and finally checking the original entries by integer square roots. Negative nonsquares are allowed.
+
+`python -B boyer_composite_cofactor.py 100000` tested 9622 admissible cofactors with two or more Gaussian directions, 61860 direction pairs and 78498 (pair,p) cases. The center/exponent test ran 248735 times (not necessarily distinct centers); four pair/exponent cases reached a primitive layout with the required third complete pair, and none gave seven squares. The largest center tested after the congruence and nonsquare filters was 3288176146177827616585. As a six-square control C=411625=5³·37·89, offsets 375144 and 170544 have complete pairs with roots (887,191),(763,491); their difference 204600 gives (785,455), both divisible by 5. Its fourth slot does not yield a seventh square. The earlier, weaker exponent cutoff 324m⁵ was also run at m≤100000: 432039 cases, again four reaching the third pair, no seven-square hit.
