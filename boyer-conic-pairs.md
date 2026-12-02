@@ -1,0 +1,5 @@
+# Rational intersections of selected conics
+
+Run `python -B boyer_conic_pairs.py` with SymPy. Three seeds and offset symmetries generate 332 distinct conics. For the 20,920 pairs whose marked slots cover at least seven cells, rational roots of the restricted quartic (including the parameter at infinity) give 54 intersection classes modulo the offset symmetries and projective scaling. There is no parameter-height cutoff.
+
+Of these classes, 28 repeat a cell. At primitive normalization, 25 have four square entries and one has seven: Bremner. To test every rational scaling, select a nonzero anchor from the proposed square cells. A common scalar makes those entries squares exactly when each product with the anchor is a nonnegative integer square: necessity follows by dividing a rational square by the scalar squared, and sufficiency by taking the anchor as multiplier. The code checks this separately for every nondegenerate class. This does not classify rational points on a single conic or on conics outside the catalog.
