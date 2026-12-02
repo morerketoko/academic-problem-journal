@@ -21,7 +21,7 @@ WEIGHTS = [(first, left*second, right*third)
            for left, right in product((1, -1), repeat=2)]
 
 
-def scan(bound):
+def scan(bound, square_center=False):
     counts = [0, 0, 0, 0]
     largest = 0
     hits = set()
@@ -45,7 +45,7 @@ def scan(bound):
                 uu, vv = uu//divisor, vv//divisor
                 multiplier = uu*uu + vv*vv
                 center = norm*multiplier
-                if center % 24 != 1 or math.isqrt(center)**2 == center:
+                if center % 24 != 1 or (math.isqrt(center)**2 == center) != square_center:
                     continue
                 cos, sin = uu*uu - vv*vv, 2*uu*vv
                 assert (real*sin + imag*cos == 0 and multiplier <= 4*norm)
@@ -62,10 +62,10 @@ def scan(bound):
                     largest = max(largest, center)
                     if center == 1105:
                         controls.add((center, max(major, minor), min(major, minor)))
-                    if any(value >= 0 and math.isqrt(value)**2 == value for value in (center+rest, center-rest)):
+                    if square_center or any(value >= 0 and math.isqrt(value)**2 == value for value in (center+rest, center-rest)):
                         hits.add((center, max(major, minor), min(major, minor)))
     return counts, largest, sorted(controls), sorted(hits)
 
 
 if __name__ == '__main__':
-    print(scan(int(sys.argv[1])), flush=True)
+    print(scan(int(sys.argv[1]), '--square-center' in sys.argv[2:]), flush=True)
