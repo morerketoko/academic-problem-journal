@@ -1,0 +1,33 @@
+quarticsieve(f)={
+  if(poldegree(f)!=4||!poldisc(f),return(0));
+  my(v=Vecrev(f),a=v[5],b=v[4],c=v[3],d=v[2],e=v[1]);
+  my(ii=12*a*e-3*b*d+c^2,jj=72*a*c*e+9*b*c*d-27*a*d^2-27*b^2*e-2*c^3);
+  my(E=ellminimalmodel(ellinit([-27*ii,-27*jj])));
+  if(ellrank(E)[2],return(0));
+  my(pts=hyperellratpoints(f,300),sz=elltors(E)[1]);
+  if(#pts+2*issquare(a)!=sz,return(0));
+  return([Set(vector(#pts,j,pts[j][1]))]);
+};
+obstruction(forms)={
+  foreach([256,81,125,49,121,169,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97],m,
+    my(p=factor(m)[1,1],sq=vector(m));for(t=0,m-1,sq[1+t^2%m]=1);
+    my(ok=0);for(t=0,m-1,if(vecmin(vector(3,k,sq[1+subst(forms[k],x,t)%m])),ok=1;break));
+    if(!ok,forstep(t=0,m-1,p,if(vecmin(vector(3,k,sq[1+(polcoef(forms[k],2)+polcoef(forms[k],1)*t+polcoef(forms[k],0)*t^2)%m])),ok=1;break)));
+    if(!ok,return(m)));
+  return(0);
+};
+paired(g)={
+  my(h=x+I,cc=4*norm(g)*(x^2+1),u=4*imag((g*h)^2),v=4*imag((conj(g)*h)^2));
+  my(forms=[[u,v],[(u+v)/2,(u-v)/2],[u,u-v],[u,u+v],[v,v-u],[v,v+u]]);
+  my(done=0,hits=List(),cache=Map(),slices=List());
+  for(layout=1,6,my(a=forms[layout][1],b=forms[layout][2],rest=List());
+    foreach([a,b,a+b,a-b],s,if(s!=u&&s!=-u&&s!=v&&s!=-v,listput(rest,cc+s);listput(rest,cc-s)));
+    if(#rest!=4,error("bad layout"));
+    for(omit=1,4,my(f=select(t->t!=rest[omit],Vec(rest)),found=0);
+      my(obs=obstruction(f));if(obs,done++;listput(slices,[layout,omit,obs]);next);
+      for(i=1,2,for(j=i+1,3,my(key=f[i]*f[j],cert);if(!mapisdefined(cache,key,&cert),cert=quarticsieve(key);mapput(cache,key,cert));
+        if(type(cert)=="t_VEC",found=1;foreach(cert[1],t,my(center=subst(cc,x,t),aa=subst(a,x,t),bb=subst(b,x,t));if(#Set([0,abs(aa),abs(bb),abs(aa+bb),abs(aa-bb)])==5&&vecmin(vector(3,k,issquare(subst(f[k],x,t)))),listput(hits,[layout,omit,t])));break(2))));
+      if(found,done++;listput(slices,[layout,omit]))));
+  print([g,done,Vec(hits),Vec(slices)]);
+};
+paired(2+I);paired(3+2*I);paired(4+I);
