@@ -1,0 +1,11 @@
+read("boyer_diagonal_cover.gp");
+realpart(u)=(u^2+3)*(u^4+22*u^2-7);
+imagpart(u)=(1+u)*(-12*u^4+56*u^2+20);
+leftpoly(u)=realpart(u)^2+imagpart(u)^2;
+rightpoly(u)=8*u^17+u^16-72*u^15-24*u^14+376*u^13+188*u^12-1288*u^11-552*u^10+2120*u^9+806*u^8-408*u^7-936*u^6-2456*u^5+892*u^4+1768*u^3-408*u^2-48*u+289;
+leftval(u)=(1-u)*leftpoly(u)/(u^6-47*u^4+11*u^2-29)^2;
+rightval(u)=rightpoly(u)/(u^8-12*u^6+22*u^4-12*u^2+17)^2;
+verifydouble()={my(m=1-z^2,n=2*z,q=1+z^2,d=2*m*n/q^2,vv=[(m+n)/q,(m-n)/q,-(m+n)/q,-(m-n)/q]);for(side=1,2,my(cat=setminus(catalog(side,2),catalog(side,1)));if(#cat!=4*side,error("count"));for(j=1,#cat,my(t=cat[j],rr=1-t^2,ss=2*t,center=q^2*(rr^2+ss^2),target=1+if(side==1,2*m*n*(rr^2-ss^2),2*rr*ss*(m^2-n^2))/center);if(side==1,if(target!=leftval(d)&&target!=leftval(-d),error("left identity")),if(!sum(k=1,4,target==rightval(vv[k])),error("right identity")))));if(abs(polresultant(realpart(x),imagpart(x)))!=2^58||!issquarefree(rightpoly(x)),error("models"));print("identities: 4 + 8")};
+numerators(aa,bb)={my(mm=aa^2-bb^2,nn=2*aa*bb,qq=aa^2+bb^2,imag4=2*mm*nn);[imag4,-imag4,qq*(mm+nn),qq*(mm-nn),-qq*(mm+nn),-qq*(mm-nn)]};
+maskat(aa,bb,pp)={my(den=(aa^2+bb^2)^2%pp,nums=numerators(aa,bb));if(!den,return(63));sum(j=1,6,my(v=Mod(nums[j],pp)/den);2^(j-1)*issquare(if(j<=2,leftpoly(v),rightpoly(v))))};
+scan(bound,nested=0)={my(primes=[31,47,23,43,59,67,71,79,83,103,107,127,131,139,151,163,167,179,191,199,211,223],tabs=vector(#primes,k,my(pp=primes[k]);matrix(pp,pp,a,b,maskat(a-1,b-1,pp))),pairs=0,checked=0,hits=Set([]));for(aa=1,sqrtint(bound),forstep(bb=(aa+1)%2,min(aa-1,sqrtint(bound-aa^2)),2,if(gcd(aa,bb)!=1,next);pairs++;my(mask=if(nested,60,63),leg1=if(nested,aa^2-bb^2,aa),leg2=if(nested,2*aa*bb,bb));for(k=1,#primes,my(pp=primes[k]);mask=bitand(mask,tabs[k][leg1%pp+1,leg2%pp+1]);if(!mask,break));if(mask,my(nums=numerators(leg1,leg2),den=(leg1^2+leg2^2)^2);for(j=1,6,if(bittest(mask,j-1),checked++;my(v=nums[j]/den);if(issquare(if(j<=2,leftpoly(v),rightpoly(v))),hits=setunion(hits,[[if(j<=2,1,2),v]])))))));print([if(nested,bound^2,bound),pairs,checked,hits]);hits};
