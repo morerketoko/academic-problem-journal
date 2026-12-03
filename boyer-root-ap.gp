@@ -6,7 +6,7 @@ aptest(forms,slots)={
     if(!mapisdefined(cache,poly,&ans),ans=quarticsieve(poly);mapput(cache,poly,ans));
     if(ans,solved++;if(hammingweight(mask)==2,pairs++);my(cand=setunion(ans[1],Set(apply(z->-polcoef(z,0)/polcoef(z,1),select(z->poldegree(z)==1,Vec(fac[,1]))))));hits=setunion(hits,grids(forms,cand));return));
   left++;
-  if(descentmode,conic(forms,slots);return);
+  if(descentmode,my(prev=consolved);conic(forms,slots);if(descentmode==2&&prev==consolved,involution(forms,slots));return);
   foreach([7,11,13,14],mask,my(poly=prod(i=1,4,if(bittest(mask,i-1),forms[slots[i]],1)),params);if(!poldisc(poly),next);
     if(!mapisdefined(pointcache,poly,&params),params=Set(apply(pt->pt[1],hyperellratpoints(poly,10000)));mapput(pointcache,poly,params));bounded=setunion(bounded,grids(forms,params));return);
   error("no sextic");
