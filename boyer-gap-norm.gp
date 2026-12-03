@@ -1,0 +1,14 @@
+grid=vector(9,j,[(j-1)\3-1,(j-1)%3-1]);diffcache=Map();sumcache=Map();
+lowerroots(d)={my(v);if(!mapisdefined(diffcache,d,&v),v=List();fordiv(d,h,if(h<=d/h&&(d/h-h)%2==0,listput(v,(d/h-h)/2)));v=Vec(v);mapput(diffcache,d,v));return(v)};
+sumroots(n)={my(v);if(n<0,return([]));if(!n,return([0]));if(!mapisdefined(sumcache,n,&v),my(us=qfbsolve(Qfb(1,0,1),n,3));v=if(#us,Set(concat(apply(z->[abs(z[1]),abs(z[2])],us))),[]);mapput(sumcache,n,v));return(v)};
+gapnorm(d)={
+  my(hits=[],visits=0,anchors=lowerroots(d));foreach(anchors,root,my(low=root^2);
+    for(u=1,9,for(v=1,9,if(u==v,next);my(dx=grid[v][1]-grid[u][1],dy=grid[v][2]-grid[u][2],g=gcd(dx,dy));if(d%g,next);
+      my(a=0,b=0);if(dx&&d%dx==0,a=d/dx,b=d/dy);my(c=low-grid[u][1]*a-grid[u][2]*b,sa=dy/g,sb=-dx/g,sc=-grid[u][1]*sa-grid[u][2]*sb);
+      my(cs=vector(9,j,c+grid[j][1]*a+grid[j][2]*b),ss=vector(9,j,sc+grid[j][1]*sa+grid[j][2]*sb),ts=List());
+      for(i=1,8,if(!ss[i],next);for(j=i+1,9,if(ss[i]==ss[j],my(delta=abs(cs[i]-cs[j]));if(!delta,next);my(at=if(cs[i]<cs[j],i,j));foreach(lowerroots(delta),z,my(t=(z^2-cs[at])/ss[at]);if(denominator(t)==1,listput(ts,t))),if(ss[i]==-ss[j],foreach(sumroots(cs[i]+cs[j]),z,my(t=(z^2-cs[i])/ss[i]);if(denominator(t)==1,listput(ts,t))))));
+      );
+      foreach(Set(Vec(ts)),t,my(vals=cs+t*ss);if(#Set(vals)!=9,next);visits++;if(sum(j=1,9,vals[j]>=0&&issquare(vals[j]))>=7,my(aa=abs(a+t*sa),bb=abs(b+t*sb),cen=c+t*sc);hits=setunion(hits,[[cen,min(aa,bb),max(aa,bb)]/gcd([cen,aa,bb])]))))));
+  print([d,#anchors,visits,hits]);
+};
+gapnorm(41496);
