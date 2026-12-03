@@ -1,0 +1,13 @@
+dcounts=vector(6);moving=Map();visits=0;openpts=0;isolated=Set([]);
+dstratum(q,r,f)={my(mat=Mat([mix(base,r),mix(base,q),mix(r,q)]),z,zero=1);for(i=1,3,for(j=i+1,4,z=dcross(mat[i,],mat[j,]);if(vecmax(apply(v->(dred(v,f)!=0),z)),zero=0;break(2))));if(zero,dcounts[1]++;return);
+  if(vecmin(apply(v->(dred(v,f)!=0),z))==0,dcounts[2]++;return);my(h=z[1]*z[2]*base+z[1]*z[3]*r+z[2]*z[3]*q,vals=apply(v->dred(v^2,f),h),p=matsolve(vecextract(evalmat,[1,2,4],[1,2,3]),vecextract(vals,[1,2,4])),nine=vector(9,k,dred(p[1]+((k-1)\3-1)*p[2]+((k-1)%3-1)*p[3],f)));if(#Set(nine)<9,dcounts[3]++;return);dcounts[4]++;mapput(moving,[f,q,r],1);
+};
+dpoint(q,r)={visits++;if(matrank(Mat([base,r,q]))<3,return);my(mat=Mat([mix(base,r),mix(base,q),mix(r,q)]));if(matrank(mat)!=2,return);my(z=matker(mat)[,1]);if(!z[1]||!z[2]||!z[3],return);my(h=z[1]*z[2]*base+z[1]*z[3]*r+z[2]*z[3]*q,vals=apply(a->a^2,h));if(quot*vals!=0,error("fourth point"));my(p=matsolve(vecextract(evalmat,[1,2,4],[1,2,3]),vecextract(vals,[1,2,4])));if(#Set(vector(9,k,p[1]+((k-1)\3-1)*p[2]+((k-1)%3-1)*p[3]))==9,isolated=setunion(isolated,[[p[1],min(abs(p[2]),abs(p[3])),max(abs(p[2]),abs(p[3]))]/gcd(p)]));openpts++};
+dslice(q,r)={my(g=fold((a,b)->gcd(a,b),minors(q,r)));if(!g,dstratum(q,r,0);return);foreach(ratzeros(g),v,dpoint(subst(q,x,v),r))};
+degpair(rows,cols)={total++;my(q=family(rows,x),r=family(cols,y),qi=apply(f->polcoef(f,2,x),q),ri=apply(f->polcoef(f,2,y),r),fs=minors(q,r),common=fold((a,b)->gcd(a,b),fs));
+  if(!common,dstratum(q,r,0);return);my(fac=factor(common));foreach(Vec(fac[,1]),f,if(poldegree(f,x)>0,dstratum(q,r,f),foreach(ratzeros(f),v,dslice(q,subst(r,y,v)))));fs=apply(z->z/common,fs);
+  my(g=0,polys=select(z->z!=0,fs));for(i=1,#polys,if(poldegree(polys[i],x)==0,g=polys[i];break));if(!g,for(k=0,15,my(comb=sum(j=1,#polys,k^(j-1)*polys[j]));if(comb,g=polresultant(polys[1],comb,x);if(g,break))));if(!g,error("projection"));foreach(ratzeros(g),v,dslice(q,subst(r,y,v)));
+  dslice(q,ri);dslice(subst(r,y,x),qi);dpoint(qi,ri);
+};
+dred(v,f)=if(f,v%f,v);
+dcross(a,b)=vector(3,j,a[j%3+1]*b[(j+1)%3+1]-a[(j+1)%3+1]*b[j%3+1]);

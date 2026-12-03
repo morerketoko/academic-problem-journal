@@ -16,8 +16,12 @@ for axis in (0,1):
         s=iter(signs);rows=[(1 if k in first else next(s))* (groups[k]+1) for k in range(7)]
         families[axis].append(rows)
         if '--signed' in argv:print('signpencil('+str(rows)+');')
-        elif not {'--mixed','--parallel'}&set(argv):print('pencil('+str(rows)+');')
-if {'--mixed','--parallel'}&set(argv):
+        elif not {'--mixed','--parallel','--constant'}&set(argv):print('pencil('+str(rows)+');')
+if '--constant' in argv:
+    print('read("boyer-secant-mixed.gp");read("boyer-secant-degenerate.gp");base=vector(7,i,1)~;')
+    for first,second in combinations(families[0]+families[1],2):print(f'degpair({first},{second});')
+    print('print([total,dcounts,#moving,visits,openpts,isolated]);')
+elif {'--mixed','--parallel'}&set(argv):
     print('read("boyer-secant-mixed.gp");')
     pairs=product(*families) if '--mixed' in argv else (pair for group in families for pair in combinations(group,2))
     for first,second in pairs:print(f'crosspair({first},{second});')
