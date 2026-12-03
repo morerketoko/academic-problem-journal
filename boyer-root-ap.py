@@ -12,6 +12,12 @@ def commands():
 
 if __name__=='__main__':
     from pathlib import Path
+    from sys import argv
     source=Path('boyer-paired-direction.gp').read_text().split('obstruction(forms)=')[0]
-    print(source);print('read("boyer-root-ap.gp");')
+    print(source)
+    if '--descent' in argv:
+        print('descentmode=1;read("boyer-root-ap-conic.gp");')
+    else:print('descentmode=0;')
+    print('read("boyer-root-ap.gp");')
     print(*commands(),sep='\n');print('print([pairs,solved,left,#cache,hits,#pointcache,bounded]);')
+    if '--descent' in argv:print('print([coneligible,consolved,conhits]);')

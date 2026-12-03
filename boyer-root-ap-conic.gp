@@ -1,0 +1,16 @@
+concache=Map();localcache=Map();decomps=Map();coneligible=0;consolved=0;conhits=[];
+qsplit(f)={my(z);if(mapisdefined(decomps,f,&z),return(z));my(fa=factor(f),ds=Vec(fa[,1]),out=List());fordiv(f,h,if(poldegree(h)==2&&polcoef(h,2)==1,my(k=f/h);if(polresultant(k,h),listput(out,[h,k,abs(polresultant(k,h))]))));z=Vec(out);mapput(decomps,f,z);return(z)};
+localchart(fs,m)={my(key=[fs,m],ok);if(mapisdefined(localcache,key,&ok),return(ok));my(sq=vector(m),p=factor(m)[1,1]);for(j=0,m-1,sq[1+j^2%m]=1);ok=0;for(chart=0,1,for(t=0,m-1,if(chart&&t%p,next);my(a=if(chart,1,t),b=if(chart,t,1));if(vecmin(apply(f->sq[1+sum(i=0,poldegree(f),polcoef(f,i)*a^i*b^(poldegree(f)-i))%m],fs)),ok=1;break(2))));mapput(localcache,key,ok);return(ok)};
+sqpart(f)={my(fa=factor(f));return(prod(j=1,matsize(fa)[1],if(fa[j,2]%2,fa[j,1],1)))};
+choices(f)=if(poldegree(f)==2,[[f,f,1]],qsplit(f));
+conic(forms,slots)={my(fs=vector(4,j,forms[slots[j]]),usable=0,pivots=Set(select(g->poldegree(g)==2,vector(15,mask,sqpart(prod(i=1,4,if(bittest(mask,i-1),fs[i],1)))))));
+  foreach(pivots,f,my(a=polcoef(f,1)/2,b=polcoef(f,0),k=b-a^2);if(!k,next);
+    my(num=x^2-2*a*x-k,den=2*x,others=Set(select(g->poldegree(g)>0,apply(g->sqpart(num^2+polcoef(g,1)*num*den+polcoef(g,0)*den^2),fs))));
+    for(i=1,#others-1,for(j=i+1,#others,my(A=choices(others[i]),B=choices(others[j]));if(!#A||!#B,next);usable=1;
+      foreach(A,aa,foreach(B,bb,my(bad=0,pts=[],ac=divisors(factorback(factor(aa[3])[,1])),bc=divisors(factorback(factor(bb[3])[,1])));
+      foreach(concat(ac,-ac),da,foreach(concat(bc,-bc),db,my(d=core(da*db),good=0);
+        foreach([64,81,25,49,11,13,17,19,23,29,31],m,if(!localchart(concat(others,[da*aa[1],da*aa[2],db*bb[1],db*bb[2]]),m),good=1;break));if(good,next);
+        foreach([aa[1],aa[2]],u,foreach([bb[1],bb[2]],w,my(poly=d*u*w,cert);if(!mapisdefined(concache,poly,&cert),cert=quarticsieve(poly);mapput(concache,poly,cert));if(cert,pts=setunion(pts,cert[1]);good=1;break(2))));if(!good,bad=1;break(2))));
+      if(!bad,my(z=select(t->t!=0,pts));conhits=setunion(conhits,grids(forms,apply(t->subst(num,x,t)/(2*t),z)));consolved++;coneligible++;return))))));
+  coneligible+=usable;
+};
