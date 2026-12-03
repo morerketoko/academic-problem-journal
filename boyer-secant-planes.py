@@ -15,11 +15,13 @@ for axis in (0,1):
     for signs in product((-1,1),repeat=7-len(first)):
         s=iter(signs);rows=[(1 if k in first else next(s))* (groups[k]+1) for k in range(7)]
         families[axis].append(rows)
-        if not {'--mixed','--parallel'}&set(argv):print('pencil('+str(rows)+');')
+        if '--signed' in argv:print('signpencil('+str(rows)+');')
+        elif not {'--mixed','--parallel'}&set(argv):print('pencil('+str(rows)+');')
 if {'--mixed','--parallel'}&set(argv):
     print('read("boyer-secant-mixed.gp");')
     pairs=product(*families) if '--mixed' in argv else (pair for group in families for pair in combinations(group,2))
     for first,second in pairs:print(f'crosspair({first},{second});')
     print('print([total,free,vertical,params,residual,hits]);')
     print('print([branches,boundary,repeated,fixedshape]);')
+elif '--signed' in argv:print('threebase();print([total,free,params,residual,hits]);print([fixedsign,edgesign,dupsign]);')
 else:print('print([total,inside,free,finite,params,residual,hits]);')
