@@ -1,0 +1,11 @@
+vertical=0;
+branches=0;repeated=0;fixedshape=0;boundary=0;
+secbranch(q,r,f)={if(poldegree(f,x)!=1,error("nonlinear component"));my(a=polcoef(f,1,x),b=polcoef(f,0,x),qq=apply(z->simplify(a^2*subst(z,x,-b/a)),q),mat=Mat([mix(base,r),mix(base,qq),mix(r,qq)]),ker=matker(mat));branches++;if(matsize(ker)[2]!=1,error("component rank"));my(z=ker[,1]);if(!z[1]||!z[2]||!z[3],boundary++;return);my(h=z[1]*z[2]*base+z[1]*z[3]*r+z[2]*z[3]*qq,vals=apply(v->v^2,h));if(quot*vals!=0,error("component reconstruction"));my(p=matsolve(vecextract(evalmat,[1,2,4],[1,2,3]),vecextract(vals,[1,2,4])),nine=vector(9,k,p[1]+((k-1)\3-1)*p[2]+((k-1)%3-1)*p[3]));if(#Set(nine)<9,repeated++;return);if(p[1] && Set([(p[2]/p[1])^2,(p[3]/p[1])^2])==Set([(138600/180625)^2,(41496/180625)^2]),fixedshape++;return);error("unresolved moving grid")};
+family(rows,t)={my(f=[t^2-2*t-1,t^2+1,t^2+2*t-1]);return(apply(j->sign(j)*f[abs(j)],rows)~)};
+minors(q,r)={my(mat=Mat([mix(base,r),mix(base,q),mix(r,q)]));return(vector(4,i,matdet(vecextract(mat,select(j->j!=i,[1..4]),[1..3]))))};
+ratzeros(g)={my(fa=factor(g));return(apply(f->-polcoef(f,0)/polcoef(f,1),select(f->poldegree(f)==1,Vec(fa[,1]))))};
+fiber(q,r)={my(g=fold((a,b)->gcd(a,b),minors(q,r)));if(!g,vertical++;return);foreach(ratzeros(g),v,solveat(subst(q,x,v),r,mix(base,r)))};
+crosspair(rows,cols)={total++;my(q=family(rows,x),r=family(cols,y),qi=apply(f->polcoef(f,2,x),q),ri=apply(f->polcoef(f,2,y),r),fs=minors(q,r),g=0);
+  for(i=1,3,for(j=i+1,4,if(fs[i]&&fs[j],g=gcd(g,polresultant(fs[i],fs[j],x)))));
+  if(!g,free++;my(div=fold((a,b)->gcd(a,b),fs),fac=factor(div));foreach(Vec(fac[,1]),f,secbranch(q,r,f));fs=apply(z->z/div,fs);for(i=1,3,for(j=i+1,4,if(fs[i]&&fs[j],g=gcd(g,polresultant(fs[i],fs[j],x)))));if(!g,error("nonisolated remainder")));foreach(ratzeros(g),v,fiber(q,subst(r,y,v)));fiber(q,ri);fiber(subst(r,y,x),qi);if(matrank(Mat([mix(base,ri),mix(base,qi),mix(ri,qi)]))<3,solveat(qi,ri,mix(base,ri)));
+};
