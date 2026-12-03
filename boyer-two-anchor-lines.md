@@ -1,0 +1,11 @@
+# Elliptic projections for the two surviving smooth-root lines
+
+Follow-up to `boyer-sunit-anchors.md`. In parameter coordinates `a,b=0,1,2`, divide out the common anchor square. By grid symmetry all nine entries then have the form `1+d*a+t*(b-L(a))`, where `d=24 or 840`, `L(a)=0,1,or a` (edge, middle, diagonal), and t is rational. The three anchors are squares. Select four of the six remaining entries to be squares: 15 masks per geometry, 90 cases overall.
+
+For any three or all four of the selected linear factors the product must be a square. Skip products with repeated roots. For a quartic move a rational branch point B to infinity by substituting `t=B+1/z`, multiplying by `z^4`; check B separately in a rank-zero exclusion. For cubic `l*z^3+m*z^2+n*z+h`, use `X=l*z, Y=l*y` to get the monic cubic with coefficients `m,l*n,l^2*h`. When the PARI ellrank upper bound is zero, enumerate the full rational torsion and check the original nine values for every finite parameter. This last check is essential: a product square does not imply the factors are squares.
+
+**Height-independent exclusion.** For both d, if the anchor line is the middle line, one cannot have *both* off-line neighbors square in each of two distinct anchor columns. These are masks 15,51,60 in off-line lexicographic order, i.e. six of the 90 cases. No other mask was eliminated by this rank-zero test. The cases overlap as necessary conditions on a grid, not as disjoint counts of grids.
+
+**Point search, not an exclusion.** For the remaining projections, take integer combinations of up to two independent points returned by PARI, coefficients of magnitude at most 5, and torsion translates. Deduplicate the resulting parameters within each geometry. There were 34,342 tested geometry/parameter pairs, including 1,045 with nine distinct entries and exactly six squares; none had seven. A six-square candidate reached a 425-bit denominator in the normalized parameter. This samples selected points, not every rational parameter up to that size. The 84 remaining masks are unresolved by this analysis.
+
+Reproduce: `gp -q -f boyer-two-anchor-lines.gp`. Each output row gives d, geometry (0=edge,1=middle,2=diagonal), unresolved masks, sampled parameter count, six-square count and maximum denominator bit length among those six-square cases.
